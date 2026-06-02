@@ -1,0 +1,862 @@
+openapi: 3.1.0
+info:
+  title: LifeOS API
+  description: |
+    API REST para gerenciamento de tarefas, metas, etiquetas e subtarefas.
+    Lista padrão de tarefas pendentes retorna itens ordenados pelo algoritmo
+    determinístico: prioridade (DESC) → vencimento (ASC, nulls last) →
+    criação (ASC) → id (ASC).
+  version: 1.0.0
+  contact:
+    name: LifeOS
+
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Desenvolvimento local (Spring Boot)
+
+tags:
+  - name: tasks
+    description: Tarefas de topo (lista padrão)
+  - name: subtasks
+    description: Subtarefas vinculadas a tarefa principal
+  - name: goals
+    description: Metas de longo prazo
+  - name: tags
+    description: Etiquetas reutilizáveis
+
+paths:
+  /tasks:
+    get:
+      tags: [tasks]
+      summary: Listar tarefas pendentes (ordenadas)
+      description: |
+        Retorna tarefas top-level com status `pending`, já ordenadas.
+        Subtarefas não são incluídas. Suporta filtros e paginação cursor-based.
+      operationId: listPendingTasks
+      parameters:
+        - $ref: '#/components/parameters/PriorityFilter'
+        - $ref: '#/components/parameters/DueBefore'
+        - $ref: '#/components/parameters/DueAfter'
+        - $ref: '#/components/parameters/TagIdFilter'
+        - $ref: '#/components/parameters/GoalIdFilter'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Lista paginada de tarefas pendentes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      tags: [tasks]
+      summary: Criar tarefa
+      operationId: createTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCreate'
+      responses:
+        '201':
+          description: Tarefa criada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /tasks/completed:
+    get:
+      tags: [tasks]
+      summary: Listar tarefas concluídas (histórico)
+      operationId: listCompletedTasks
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Lista paginada de tarefas concluídas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskListResponse'
+
+  /tasks/{taskId}:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    get:
+      tags: [tasks]
+      summary: Obter tarefa por ID
+      operationId: getTask
+      responses:
+        '200':
+          description: Tarefa encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [tasks]
+      summary: Editar tarefa
+      operationId: updateTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskUpdate'
+      responses:
+        '200':
+          description: Tarefa atualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [tasks]
+      summary: Excluir tarefa
+      description: Exclui tarefa e subtarefas associadas (cascade).
+      operationId: deleteTask
+      responses:
+        '204':
+          description: Tarefa excluída
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /tasks/{taskId}/complete:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    patch:
+      tags: [tasks]
+      summary: Marcar tarefa como concluída
+      operationId: completeTask
+      responses:
+        '200':
+          description: Tarefa concluída
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /tasks/{taskId}/uncomplete:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    patch:
+      tags: [tasks]
+      summary: Reabrir tarefa concluída
+      operationId: uncompleteTask
+      responses:
+        '200':
+          description: Tarefa reaberta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /tasks/{taskId}/goal:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    put:
+      tags: [tasks]
+      summary: Vincular tarefa a meta
+      description: Substitui vínculo anterior se existir (FR-008).
+      operationId: linkTaskToGoal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [goal_id]
+              properties:
+                goal_id:
+                  type: string
+                  format: uuid
+      responses:
+        '200':
+          description: Vínculo criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [tasks]
+      summary: Desvincular tarefa da meta
+      operationId: unlinkTaskFromGoal
+      responses:
+        '200':
+          description: Vínculo removido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /tasks/{taskId}/tags:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    put:
+      tags: [tasks]
+      summary: Substituir etiquetas da tarefa
+      operationId: setTaskTags
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tag_ids]
+              properties:
+                tag_ids:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+      responses:
+        '200':
+          description: Tags atualizadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /tasks/{taskId}/subtasks:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    get:
+      tags: [subtasks]
+      summary: Listar subtarefas de uma tarefa
+      operationId: listSubtasks
+      responses:
+        '200':
+          description: Lista de subtarefas
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Subtask'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [subtasks]
+      summary: Criar subtarefa
+      operationId: createSubtask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubtaskCreate'
+      responses:
+        '201':
+          description: Subtarefa criada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subtask'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /subtasks/{subtaskId}:
+    parameters:
+      - $ref: '#/components/parameters/SubtaskId'
+    patch:
+      tags: [subtasks]
+      summary: Editar ou concluir subtarefa
+      operationId: updateSubtask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubtaskUpdate'
+      responses:
+        '200':
+          description: Subtarefa atualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subtask'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [subtasks]
+      summary: Excluir subtarefa
+      operationId: deleteSubtask
+      responses:
+        '204':
+          description: Subtarefa excluída
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /goals:
+    get:
+      tags: [goals]
+      summary: Listar metas
+      operationId: listGoals
+      responses:
+        '200':
+          description: Lista de metas
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Goal'
+    post:
+      tags: [goals]
+      summary: Criar meta
+      operationId: createGoal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoalCreate'
+      responses:
+        '201':
+          description: Meta criada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /goals/{goalId}:
+    parameters:
+      - $ref: '#/components/parameters/GoalId'
+    get:
+      tags: [goals]
+      summary: Obter meta por ID
+      operationId: getGoal
+      responses:
+        '200':
+          description: Meta encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoalDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [goals]
+      summary: Editar meta
+      operationId: updateGoal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoalUpdate'
+      responses:
+        '200':
+          description: Meta atualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [goals]
+      summary: Excluir meta
+      description: Desvincula tarefas associadas sem apagá-las.
+      operationId: deleteGoal
+      responses:
+        '204':
+          description: Meta excluída
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /goals/{goalId}/tasks:
+    parameters:
+      - $ref: '#/components/parameters/GoalId'
+    get:
+      tags: [goals]
+      summary: Listar tarefas vinculadas à meta
+      operationId: listGoalTasks
+      responses:
+        '200':
+          description: Tarefas da meta (ordenadas pelo algoritmo padrão)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Task'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /tags:
+    get:
+      tags: [tags]
+      summary: Listar etiquetas
+      operationId: listTags
+      responses:
+        '200':
+          description: Lista de etiquetas
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Tag'
+    post:
+      tags: [tags]
+      summary: Criar etiqueta
+      operationId: createTag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagCreate'
+      responses:
+        '201':
+          description: Etiqueta criada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+        '409':
+          description: Etiqueta com mesmo nome já existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+components:
+  parameters:
+    TaskId:
+      name: taskId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SubtaskId:
+      name: subtaskId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    GoalId:
+      name: goalId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PriorityFilter:
+      name: priority
+      in: query
+      description: Filtrar por prioridade (repetível)
+      schema:
+        type: array
+        items:
+          $ref: '#/components/schemas/Priority'
+      style: form
+      explode: true
+    DueBefore:
+      name: due_before
+      in: query
+      schema:
+        type: string
+        format: date
+    DueAfter:
+      name: due_after
+      in: query
+      schema:
+        type: string
+        format: date
+    TagIdFilter:
+      name: tag_id
+      in: query
+      description: Filtrar por etiquetas (AND — repetível)
+      schema:
+        type: array
+        items:
+          type: string
+          format: uuid
+      style: form
+      explode: true
+    GoalIdFilter:
+      name: goal_id
+      in: query
+      schema:
+        type: string
+        format: uuid
+    Cursor:
+      name: cursor
+      in: query
+      description: Cursor opaco para paginação
+      schema:
+        type: string
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+
+  schemas:
+    Priority:
+      type: string
+      enum: [low, medium, high]
+      description: baixa, média, alta
+
+    TaskStatus:
+      type: string
+      enum: [pending, completed]
+
+    SubtaskStatus:
+      type: string
+      enum: [pending, completed]
+
+    Tag:
+      type: object
+      required: [id, name, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 50
+        created_at:
+          type: string
+          format: date-time
+
+    TagCreate:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+
+    SubtaskSummary:
+      type: object
+      required: [total, completed]
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        completed:
+          type: integer
+          minimum: 0
+
+    Task:
+      type: object
+      required:
+        - id
+        - title
+        - priority
+        - status
+        - tags
+        - subtask_summary
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          nullable: true
+        priority:
+          $ref: '#/components/schemas/Priority'
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        goal_id:
+          type: string
+          format: uuid
+          nullable: true
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+        subtask_summary:
+          $ref: '#/components/schemas/SubtaskSummary'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    TaskDetail:
+      allOf:
+        - $ref: '#/components/schemas/Task'
+        - type: object
+          required: [subtasks]
+          properties:
+            subtasks:
+              type: array
+              items:
+                $ref: '#/components/schemas/Subtask'
+
+    TaskCreate:
+      type: object
+      required: [title, priority]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          nullable: true
+        priority:
+          $ref: '#/components/schemas/Priority'
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        goal_id:
+          type: string
+          format: uuid
+          nullable: true
+
+    TaskUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          nullable: true
+        priority:
+          $ref: '#/components/schemas/Priority'
+        due_date:
+          type: string
+          format: date
+          nullable: true
+
+    TaskListResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+        next_cursor:
+          type: string
+          nullable: true
+          description: Presente se houver mais páginas
+
+    Subtask:
+      type: object
+      required: [id, parent_task_id, title, status, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        parent_task_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 200
+        status:
+          $ref: '#/components/schemas/SubtaskStatus'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    SubtaskCreate:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+
+    SubtaskUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        status:
+          $ref: '#/components/schemas/SubtaskStatus'
+
+    Goal:
+      type: object
+      required: [id, title, task_count, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          nullable: true
+        task_count:
+          type: integer
+          minimum: 0
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    GoalDetail:
+      allOf:
+        - $ref: '#/components/schemas/Goal'
+        - type: object
+          properties:
+            tasks:
+              type: array
+              items:
+                $ref: '#/components/schemas/Task'
+
+    GoalCreate:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          nullable: true
+
+    GoalUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          nullable: true
+
+    Error:
+      type: object
+      required: [detail]
+      properties:
+        detail:
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: object
+
+    ValidationErrorItem:
+      type: object
+      properties:
+        loc:
+          type: array
+          items:
+            oneOf:
+              - type: string
+              - type: integer
+        msg:
+          type: string
+        type:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Parâmetros inválidos
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Recurso não encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ValidationError:
+      description: Erro de validação (ex. título obrigatório)
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [detail]
+            properties:
+              detail:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ValidationErrorItem'

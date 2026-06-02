@@ -1,0 +1,15 @@
+node_modules/
+frontend/node_modules/
+frontend/dist/
+backend/target/
+.git/
+.gitignore
+*.md
+specs/
+.cursor/
+.specify/
+coverage/
+*.log
+.env
+.env.*
+frontend/.env.local
