@@ -1,18 +1,45 @@
+import { useState } from "react";
+import { CompletedPage } from "./pages/CompletedPage";
+import { GoalsPage } from "./pages/GoalsPage";
+import { TasksPage } from "./pages/TasksPage";
+
+type AppRoute = "tarefas" | "metas" | "concluidas";
+
+const ROUTES: { id: AppRoute; label: string }[] = [
+  { id: "tarefas", label: "Tarefas" },
+  { id: "metas", label: "Metas" },
+  { id: "concluidas", label: "Concluídas" },
+];
+
 export default function App() {
-  const apiBase = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080/api/v1";
+  const [route, setRoute] = useState<AppRoute>("tarefas");
 
   return (
-    <main className="app">
-      <header>
+    <div className="app" data-testid="lifeos-app">
+      <header className="app-header">
         <h1>LifeOS</h1>
-        <p>Gerenciamento de tarefas e metas</p>
+        <p className="app-subtitle">Gerenciamento de tarefas e metas</p>
       </header>
-      <section>
-        <p>
-          Ambiente de desenvolvimento pronto. API configurada em:{" "}
-          <code>{apiBase}</code>
-        </p>
-      </section>
-    </main>
+
+      <nav className="app-nav" aria-label="Navegação principal">
+        {ROUTES.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={route === item.id ? "nav-link active" : "nav-link"}
+            aria-current={route === item.id ? "page" : undefined}
+            onClick={() => setRoute(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
+
+      <main className="app-main">
+        {route === "tarefas" && <TasksPage />}
+        {route === "metas" && <GoalsPage />}
+        {route === "concluidas" && <CompletedPage />}
+      </main>
+    </div>
   );
 }

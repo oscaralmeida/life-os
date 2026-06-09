@@ -59,36 +59,36 @@
 
 ### Backend
 
-- [ ] T012 Criar migração Flyway `backend/src/main/resources/db/migration/V1__init_schema.sql` (tabelas `goals`, `tasks`, `subtasks`, `tags`, `task_tags` + índices conforme `data-model.md`)
-- [ ] T013 Configurar PostgreSQL dev em `backend/src/main/resources/application.yml` (datasource, Flyway, JPA `ddl-auto=validate`)
-- [ ] T014 Configurar perfil test com Testcontainers em `backend/src/test/resources/application-test.yml`
-- [ ] T015 [P] Implementar enums `Priority` e `TaskStatus` em `backend/src/main/java/com/lifeos/domain/`
-- [ ] T016 [P] Implementar entidade de domínio `Task` em `backend/src/main/java/com/lifeos/domain/Task.java`
-- [ ] T017 Implementar algoritmo `TaskSortOrder.compare()` em `backend/src/main/java/com/lifeos/domain/TaskSortOrder.java` (4 níveis: prioridade → vencimento → criação → id)
-- [ ] T018 [P] Definir porta `TaskRepository` em `backend/src/main/java/com/lifeos/application/ports/TaskRepository.java`
-- [ ] T019 [P] Implementar `TaskEntity` JPA em `backend/src/main/java/com/lifeos/infrastructure/persistence/TaskEntity.java`
-- [ ] T020 Implementar `JpaTaskRepository` + mapper em `backend/src/main/java/com/lifeos/infrastructure/persistence/JpaTaskRepository.java`
-- [ ] T021 Configurar beans de casos de uso em `backend/src/main/java/com/lifeos/infrastructure/config/ApplicationConfig.java`
-- [ ] T022 [P] Implementar `GlobalExceptionHandler` (422 validação, 404) em `backend/src/main/java/com/lifeos/infrastructure/web/GlobalExceptionHandler.java`
-- [ ] T023 [P] Configurar CORS restrito em `backend/src/main/java/com/lifeos/infrastructure/web/CorsConfig.java`
-- [ ] T024 [P] Configurar springdoc OpenAPI em `backend/src/main/java/com/lifeos/infrastructure/web/OpenApiConfig.java` apontando para `specs/001-lifeos-tasks-goals/contracts/openapi.yaml`
+- [X] T012 Criar migração Flyway `backend/src/main/resources/db/migration/V1__init_schema.sql` (tabelas `goals`, `tasks`, `subtasks`, `tags`, `task_tags` + índices conforme `data-model.md`)
+- [X] T013 Configurar PostgreSQL dev em `backend/src/main/resources/application.yml` (datasource, Flyway, JPA `ddl-auto=validate`)
+- [X] T014 Configurar perfil test com Testcontainers em `backend/src/test/resources/application-test.yml`
+- [X] T015 [P] Implementar enums `Priority` e `TaskStatus` em `backend/src/main/java/com/lifeos/domain/`
+- [X] T016 [P] Implementar entidade de domínio `Task` em `backend/src/main/java/com/lifeos/domain/Task.java`
+- [X] T017 Implementar algoritmo `TaskSortOrder.compare()` em `backend/src/main/java/com/lifeos/domain/TaskSortOrder.java` (4 níveis: prioridade → vencimento → criação → id)
+- [X] T018 [P] Definir porta `TaskRepository` em `backend/src/main/java/com/lifeos/application/ports/TaskRepository.java`
+- [X] T019 [P] Implementar `TaskEntity` JPA em `backend/src/main/java/com/lifeos/infrastructure/persistence/TaskEntity.java`
+- [X] T020 Implementar `JpaTaskRepository` + mapper em `backend/src/main/java/com/lifeos/infrastructure/persistence/JpaTaskRepository.java`
+- [X] T021 Configurar beans de casos de uso em `backend/src/main/java/com/lifeos/infrastructure/config/ApplicationConfig.java`
+- [X] T022 [P] Implementar `GlobalExceptionHandler` (422 validação, 404) em `backend/src/main/java/com/lifeos/infrastructure/web/GlobalExceptionHandler.java`
+- [X] T023 [P] Configurar CORS restrito em `backend/src/main/java/com/lifeos/infrastructure/web/CorsConfig.java`
+- [X] T024 [P] Configurar springdoc OpenAPI em `backend/src/main/java/com/lifeos/infrastructure/web/OpenApiConfig.java` apontando para `specs/001-lifeos-tasks-goals/contracts/openapi.yaml`
 
 ### Frontend
 
-- [ ] T025 [P] Definir tipos base `Task`, `Priority`, `TaskStatus` em `frontend/src/domain/types.ts`
-- [ ] T026 Implementar espelho `taskSort()` em `frontend/src/domain/taskSort.ts` (paridade FR-003a com backend)
-- [ ] T027 [P] Implementar cliente HTTP base em `frontend/src/api/client.ts` (fetch, JSON, tratamento de erros 422)
-- [ ] T028 [P] Configurar roteamento base em `frontend/src/App.tsx` (layout responsivo pt-BR)
+- [X] T025 [P] Definir tipos base `Task`, `Priority`, `TaskStatus` em `frontend/src/domain/types.ts`
+- [X] T026 Implementar espelho `taskSort()` em `frontend/src/domain/taskSort.ts` (paridade FR-003a com backend)
+- [X] T027 [P] Implementar cliente HTTP base em `frontend/src/api/client.ts` (fetch, JSON, tratamento de erros 422)
+- [X] T028 [P] Configurar roteamento base em `frontend/src/App.tsx` (layout responsivo pt-BR)
 
 ### Integração
 
-- [ ] T029 Validar conexão backend→PostgreSQL via Flyway migrate ao subir `LifeOsApplication` com `docker compose up -d postgres`
+- [X] T029 Validar conexão backend→PostgreSQL via Flyway migrate ao subir `LifeOsApplication` com `docker compose up -d postgres`
 
 ### Testes
 
-- [ ] T030 [P] Teste unitário `TaskSortOrderTest` em `backend/src/test/java/unit/TaskSortOrderTest.java` (cenários da spec: T1–T5, X–Y–Z)
-- [ ] T031 [P] Teste unitário `taskSort.test.ts` em `frontend/tests/unit/taskSort.test.ts` (mesmos cenários de paridade)
-- [ ] T032 Teste de integração base Testcontainers em `backend/src/test/java/integration/DatabaseIntegrationTest.java` (Flyway + conexão PostgreSQL)
+- [X] T030 [P] Teste unitário `TaskSortOrderTest` em `backend/src/test/java/com/lifeos/unit/TaskSortOrderTest.java` (cenários da spec: T1–T5, X–Y–Z)
+- [X] T031 [P] Teste unitário `taskSort.test.ts` em `frontend/tests/unit/taskSort.test.ts` (mesmos cenários de paridade)
+- [X] T032 Teste de integração base Testcontainers em `backend/src/test/java/com/lifeos/integration/DatabaseIntegrationTest.java` (Flyway + conexão PostgreSQL)
 
 **Checkpoint**: Domínio, persistência PostgreSQL e ordenação validados; API pronta para endpoints.
 
@@ -102,33 +102,33 @@
 
 ### Testes (escrever primeiro — devem falhar)
 
-- [ ] T033 [P] [US1] Teste unitário `CreateTaskUseCaseTest` em `backend/src/test/java/unit/CreateTaskUseCaseTest.java` (título obrigatório FR-002)
-- [ ] T034 [P] [US1] Teste de integração `TaskApiIntegrationTest` em `backend/src/test/java/integration/TaskApiIntegrationTest.java` (POST/GET /tasks, PATCH complete)
-- [ ] T035 [P] [US1] Teste de contrato OpenAPI `TasksContractTest` em `backend/src/test/java/contract/TasksContractTest.java` (POST/GET /tasks conforme `contracts/openapi.yaml`)
-- [ ] T036 [P] [US1] Teste unitário `TaskForm.test.tsx` em `frontend/tests/unit/TaskForm.test.tsx` (validação título obrigatório)
-- [ ] T037 [P] [US1] Teste unitário `TaskList.test.tsx` em `frontend/tests/unit/TaskList.test.tsx` (ordenação local via taskSort)
+- [X] T033 [P] [US1] Teste unitário `CreateTaskUseCaseTest` em `backend/src/test/java/unit/CreateTaskUseCaseTest.java` (título obrigatório FR-002)
+- [X] T034 [P] [US1] Teste de integração `TaskApiIntegrationTest` em `backend/src/test/java/integration/TaskApiIntegrationTest.java` (POST/GET /tasks, PATCH complete)
+- [X] T035 [P] [US1] Teste de contrato OpenAPI `TasksContractTest` em `backend/src/test/java/contract/TasksContractTest.java` (POST/GET /tasks conforme `contracts/openapi.yaml`)
+- [X] T036 [P] [US1] Teste unitário `TaskForm.test.tsx` em `frontend/tests/unit/TaskForm.test.tsx` (validação título obrigatório)
+- [X] T037 [P] [US1] Teste unitário `TaskList.test.tsx` em `frontend/tests/unit/TaskList.test.tsx` (ordenação local via taskSort)
 
 ### Backend
 
-- [ ] T038 [P] [US1] Implementar DTOs `TaskCreate`, `TaskResponse` em `backend/src/main/java/com/lifeos/application/dto/TaskDto.java`
-- [ ] T039 [P] [US1] Implementar `CreateTaskUseCase` em `backend/src/main/java/com/lifeos/application/usecases/CreateTaskUseCase.java`
-- [ ] T040 [P] [US1] Implementar `ListPendingTasksUseCase` em `backend/src/main/java/com/lifeos/application/usecases/ListPendingTasksUseCase.java` (filtro status=pending, top-level, ordenação TaskSortOrder)
-- [ ] T041 [P] [US1] Implementar `CompleteTaskUseCase` em `backend/src/main/java/com/lifeos/application/usecases/CompleteTaskUseCase.java`
-- [ ] T042 [US1] Implementar `TaskController` endpoints POST/GET `/api/v1/tasks` e PATCH `/api/v1/tasks/{id}/complete` em `backend/src/main/java/com/lifeos/infrastructure/web/TaskController.java`
+- [X] T038 [P] [US1] Implementar DTOs `TaskCreate`, `TaskResponse` em `backend/src/main/java/com/lifeos/application/dto/TaskDto.java`
+- [X] T039 [P] [US1] Implementar `CreateTaskUseCase` em `backend/src/main/java/com/lifeos/application/usecases/CreateTaskUseCase.java`
+- [X] T040 [P] [US1] Implementar `ListPendingTasksUseCase` em `backend/src/main/java/com/lifeos/application/usecases/ListPendingTasksUseCase.java` (filtro status=pending, top-level, ordenação TaskSortOrder)
+- [X] T041 [P] [US1] Implementar `CompleteTaskUseCase` em `backend/src/main/java/com/lifeos/application/usecases/CompleteTaskUseCase.java`
+- [X] T042 [US1] Implementar `TaskController` endpoints POST/GET `/api/v1/tasks` e PATCH `/api/v1/tasks/{id}/complete` em `backend/src/main/java/com/lifeos/infrastructure/web/TaskController.java`
 
 ### Frontend
 
-- [ ] T043 [P] [US1] Implementar funções API `createTask`, `listPendingTasks`, `completeTask` em `frontend/src/api/tasks.ts`
-- [ ] T044 [P] [US1] Implementar hooks TanStack Query em `frontend/src/hooks/useTasks.ts` (list, create, complete + invalidação)
-- [ ] T045 [P] [US1] Criar componente `TaskForm` em `frontend/src/components/TaskForm.tsx` (título, descrição, prioridade, pt-BR)
-- [ ] T046 [P] [US1] Criar componente `TaskList` em `frontend/src/components/TaskList.tsx` (lista ordenada, checkbox concluir)
-- [ ] T047 [P] [US1] Criar componente `TaskItem` em `frontend/src/components/TaskItem.tsx` (prioridade visual, ação concluir)
-- [ ] T048 [US1] Criar página `TasksPage` em `frontend/src/pages/TasksPage.tsx` (formulário + lista)
-- [ ] T049 [US1] Registrar rota `/` → `TasksPage` em `frontend/src/App.tsx`
+- [X] T043 [P] [US1] Implementar funções API `createTask`, `listPendingTasks`, `completeTask` em `frontend/src/api/tasks.ts`
+- [X] T044 [P] [US1] Implementar hooks TanStack Query em `frontend/src/hooks/useTasks.ts` (list, create, complete + invalidação)
+- [X] T045 [P] [US1] Criar componente `TaskForm` em `frontend/src/components/TaskForm.tsx` (título, descrição, prioridade, pt-BR)
+- [X] T046 [P] [US1] Criar componente `TaskList` em `frontend/src/components/TaskList.tsx` (lista ordenada, checkbox concluir)
+- [X] T047 [P] [US1] Criar componente `TaskItem` em `frontend/src/components/TaskItem.tsx` (prioridade visual, ação concluir)
+- [X] T048 [US1] Criar página `TasksPage` em `frontend/src/pages/TasksPage.tsx` (formulário + lista)
+- [X] T049 [US1] Registrar rota `/` → `TasksPage` em `frontend/src/App.tsx`
 
 ### Integração
 
-- [ ] T050 [US1] Conectar `TasksPage` à API via `VITE_API_BASE_URL` e validar fluxo criar → listar → concluir conforme `quickstart.md`
+- [X] T050 [US1] Conectar `TasksPage` à API via `VITE_API_BASE_URL` e validar fluxo criar → listar → concluir conforme `quickstart.md`
 
 **Checkpoint**: US1 funcional end-to-end — MVP entregável.
 
@@ -142,32 +142,32 @@
 
 ### Testes
 
-- [ ] T051 [P] [US2] Teste unitário `UpdateTaskUseCaseTest` em `backend/src/test/java/unit/UpdateTaskUseCaseTest.java` (edição + validação título)
-- [ ] T052 [P] [US2] Teste de integração ordenação com `due_date` em `backend/src/test/java/integration/TaskSortingIntegrationTest.java`
-- [ ] T053 [P] [US2] Teste de contrato PATCH `/tasks/{id}` e GET `/tasks/completed` em `backend/src/test/java/contract/TaskUpdateContractTest.java`
-- [ ] T054 [P] [US2] Teste unitário `TaskEditForm.test.tsx` em `frontend/tests/unit/TaskEditForm.test.tsx`
+- [X] T051 [P] [US2] Teste unitário `UpdateTaskUseCaseTest` em `backend/src/test/java/unit/UpdateTaskUseCaseTest.java` (edição + validação título)
+- [X] T052 [P] [US2] Teste de integração ordenação com `due_date` em `backend/src/test/java/integration/TaskSortingIntegrationTest.java`
+- [X] T053 [P] [US2] Teste de contrato PATCH `/tasks/{id}` e GET `/tasks/completed` em `backend/src/test/java/contract/TaskUpdateContractTest.java`
+- [X] T054 [P] [US2] Teste unitário `TaskEditForm.test.tsx` em `frontend/tests/unit/TaskEditForm.test.tsx`
 
 ### Backend
 
-- [ ] T055 [P] [US2] Implementar `UpdateTaskUseCase` em `backend/src/main/java/com/lifeos/application/usecases/UpdateTaskUseCase.java`
-- [ ] T056 [P] [US2] Implementar `ListCompletedTasksUseCase` em `backend/src/main/java/com/lifeos/application/usecases/ListCompletedTasksUseCase.java`
-- [ ] T057 [P] [US2] Implementar `UncompleteTaskUseCase` em `backend/src/main/java/com/lifeos/application/usecases/UncompleteTaskUseCase.java`
-- [ ] T058 [P] [US2] Implementar `GetTaskUseCase` em `backend/src/main/java/com/lifeos/application/usecases/GetTaskUseCase.java`
-- [ ] T059 [US2] Adicionar endpoints PATCH `/tasks/{id}`, GET `/tasks/completed`, PATCH `/tasks/{id}/uncomplete` em `backend/src/main/java/com/lifeos/infrastructure/web/TaskController.java`
-- [ ] T060 [US2] Adicionar DTO `TaskUpdate` em `backend/src/main/java/com/lifeos/application/dto/TaskDto.java`
+- [X] T055 [P] [US2] Implementar `UpdateTaskUseCase` em `backend/src/main/java/com/lifeos/application/usecases/UpdateTaskUseCase.java`
+- [X] T056 [P] [US2] Implementar `ListCompletedTasksUseCase` em `backend/src/main/java/com/lifeos/application/usecases/ListCompletedTasksUseCase.java`
+- [X] T057 [P] [US2] Implementar `UncompleteTaskUseCase` em `backend/src/main/java/com/lifeos/application/usecases/UncompleteTaskUseCase.java`
+- [X] T058 [P] [US2] Implementar `GetTaskUseCase` em `backend/src/main/java/com/lifeos/application/usecases/GetTaskUseCase.java`
+- [X] T059 [US2] Adicionar endpoints PATCH `/tasks/{id}`, GET `/tasks/completed`, PATCH `/tasks/{id}/uncomplete` em `backend/src/main/java/com/lifeos/infrastructure/web/TaskController.java`
+- [X] T060 [US2] Adicionar DTO `TaskUpdate` em `backend/src/main/java/com/lifeos/application/dto/TaskDto.java`
 
 ### Frontend
 
-- [ ] T061 [P] [US2] Adicionar funções `updateTask`, `listCompletedTasks`, `uncompleteTask`, `getTask` em `frontend/src/api/tasks.ts`
-- [ ] T062 [P] [US2] Estender hooks em `frontend/src/hooks/useTasks.ts` (update, completed list, uncomplete)
-- [ ] T063 [P] [US2] Criar componente `TaskEditForm` em `frontend/src/components/TaskEditForm.tsx` (título, descrição, prioridade, due_date)
-- [ ] T064 [P] [US2] Adicionar exibição de vencimento em `frontend/src/components/TaskItem.tsx`
-- [ ] T065 [US2] Criar página `CompletedPage` em `frontend/src/pages/CompletedPage.tsx` (histórico FR-015)
-- [ ] T066 [US2] Registrar rota `/concluidas` e link de navegação em `frontend/src/App.tsx`
+- [X] T061 [P] [US2] Adicionar funções `updateTask`, `listCompletedTasks`, `uncompleteTask`, `getTask` em `frontend/src/api/tasks.ts`
+- [X] T062 [P] [US2] Estender hooks em `frontend/src/hooks/useTasks.ts` (update, completed list, uncomplete)
+- [X] T063 [P] [US2] Criar componente `TaskEditForm` em `frontend/src/components/TaskEditForm.tsx` (título, descrição, prioridade, due_date)
+- [X] T064 [P] [US2] Adicionar exibição de vencimento em `frontend/src/components/TaskItem.tsx`
+- [X] T065 [US2] Criar página `CompletedPage` em `frontend/src/pages/CompletedPage.tsx` (histórico FR-015)
+- [X] T066 [US2] Registrar rota `/concluidas` e link de navegação em `frontend/src/App.tsx`
 
 ### Integração
 
-- [ ] T067 [US2] Validar reordenação após alterar `due_date` (backend retorna ordenado + frontend aplica taskSort em mutações otimistas)
+- [X] T067 [US2] Validar reordenação após alterar `due_date` (backend retorna ordenado + frontend aplica taskSort em mutações otimistas)
 
 **Checkpoint**: US1 + US2 independentes e testáveis.
 
@@ -181,34 +181,34 @@
 
 ### Testes
 
-- [ ] T068 [P] [US3] Teste unitário `LinkTaskToGoalUseCaseTest` em `backend/src/test/java/unit/LinkTaskToGoalUseCaseTest.java` (substituição de vínculo FR-008)
-- [ ] T069 [P] [US3] Teste de integração `GoalApiIntegrationTest` em `backend/src/test/java/integration/GoalApiIntegrationTest.java`
-- [ ] T070 [P] [US3] Teste de contrato `/goals` e `/tasks/{id}/goal` em `backend/src/test/java/contract/GoalsContractTest.java`
-- [ ] T071 [P] [US3] Teste unitário `GoalForm.test.tsx` em `frontend/tests/unit/GoalForm.test.tsx`
+- [X] T068 [P] [US3] Teste unitário `LinkTaskToGoalUseCaseTest` em `backend/src/test/java/unit/LinkTaskToGoalUseCaseTest.java` (substituição de vínculo FR-008)
+- [X] T069 [P] [US3] Teste de integração `GoalApiIntegrationTest` em `backend/src/test/java/integration/GoalApiIntegrationTest.java`
+- [X] T070 [P] [US3] Teste de contrato `/goals` e `/tasks/{id}/goal` em `backend/src/test/java/contract/GoalsContractTest.java`
+- [X] T071 [P] [US3] Teste unitário `GoalForm.test.tsx` em `frontend/tests/unit/GoalForm.test.tsx`
 
 ### Backend
 
-- [ ] T072 [P] [US3] Implementar entidade de domínio `Goal` em `backend/src/main/java/com/lifeos/domain/Goal.java`
-- [ ] T073 [P] [US3] Implementar `GoalEntity` + `JpaGoalRepository` em `backend/src/main/java/com/lifeos/infrastructure/persistence/`
-- [ ] T074 [P] [US3] Definir porta `GoalRepository` em `backend/src/main/java/com/lifeos/application/ports/GoalRepository.java`
-- [ ] T075 [P] [US3] Implementar `CreateGoalUseCase`, `ListGoalsUseCase`, `GetGoalUseCase` em `backend/src/main/java/com/lifeos/application/usecases/`
-- [ ] T076 [P] [US3] Implementar `UpdateGoalUseCase`, `DeleteGoalUseCase` (desvincula tarefas) em `backend/src/main/java/com/lifeos/application/usecases/`
-- [ ] T077 [P] [US3] Implementar `LinkTaskToGoalUseCase`, `UnlinkTaskFromGoalUseCase`, `ListGoalTasksUseCase` em `backend/src/main/java/com/lifeos/application/usecases/`
-- [ ] T078 [US3] Implementar `GoalController` em `backend/src/main/java/com/lifeos/infrastructure/web/GoalController.java` (CRUD `/goals`, GET `/goals/{id}/tasks`)
-- [ ] T079 [US3] Adicionar endpoints PUT/DELETE `/tasks/{id}/goal` em `backend/src/main/java/com/lifeos/infrastructure/web/TaskController.java`
+- [X] T072 [P] [US3] Implementar entidade de domínio `Goal` em `backend/src/main/java/com/lifeos/domain/Goal.java`
+- [X] T073 [P] [US3] Implementar `GoalEntity` + `JpaGoalRepository` em `backend/src/main/java/com/lifeos/infrastructure/persistence/`
+- [X] T074 [P] [US3] Definir porta `GoalRepository` em `backend/src/main/java/com/lifeos/application/ports/GoalRepository.java`
+- [X] T075 [P] [US3] Implementar `CreateGoalUseCase`, `ListGoalsUseCase`, `GetGoalUseCase` em `backend/src/main/java/com/lifeos/application/usecases/`
+- [X] T076 [P] [US3] Implementar `UpdateGoalUseCase`, `DeleteGoalUseCase` (desvincula tarefas) em `backend/src/main/java/com/lifeos/application/usecases/`
+- [X] T077 [P] [US3] Implementar `LinkTaskToGoalUseCase`, `UnlinkTaskFromGoalUseCase`, `ListGoalTasksUseCase` em `backend/src/main/java/com/lifeos/application/usecases/`
+- [X] T078 [US3] Implementar `GoalController` em `backend/src/main/java/com/lifeos/infrastructure/web/GoalController.java` (CRUD `/goals`, GET `/goals/{id}/tasks`)
+- [X] T079 [US3] Adicionar endpoints PUT/DELETE `/tasks/{id}/goal` em `backend/src/main/java/com/lifeos/infrastructure/web/TaskController.java`
 
 ### Frontend
 
-- [ ] T080 [P] [US3] Definir tipos `Goal` em `frontend/src/domain/types.ts`
-- [ ] T081 [P] [US3] Implementar API client em `frontend/src/api/goals.ts`
-- [ ] T082 [P] [US3] Implementar hooks em `frontend/src/hooks/useGoals.ts`
-- [ ] T083 [P] [US3] Criar componentes `GoalForm`, `GoalCard`, `GoalTaskList` em `frontend/src/components/`
-- [ ] T084 [P] [US3] Adicionar seletor de meta em `frontend/src/components/TaskForm.tsx` e `TaskEditForm.tsx`
-- [ ] T085 [US3] Criar página `GoalsPage` em `frontend/src/pages/GoalsPage.tsx` e rota `/metas` em `frontend/src/App.tsx`
+- [X] T080 [P] [US3] Definir tipos `Goal` em `frontend/src/domain/types.ts`
+- [X] T081 [P] [US3] Implementar API client em `frontend/src/api/goals.ts`
+- [X] T082 [P] [US3] Implementar hooks em `frontend/src/hooks/useGoals.ts`
+- [X] T083 [P] [US3] Criar componentes `GoalForm`, `GoalCard`, `GoalTaskList` em `frontend/src/components/`
+- [X] T084 [P] [US3] Adicionar seletor de meta em `frontend/src/components/TaskForm.tsx` e `TaskEditForm.tsx`
+- [X] T085 [US3] Criar página `GoalsPage` em `frontend/src/pages/GoalsPage.tsx` e rota `/metas` em `frontend/src/App.tsx`
 
 ### Integração
 
-- [ ] T086 [US3] Validar fluxo vincular tarefa → meta, trocar meta e excluir meta (tarefas permanecem)
+- [X] T086 [US3] Validar fluxo vincular tarefa → meta, trocar meta e excluir meta (tarefas permanecem)
 
 **Checkpoint**: Metas integradas sem quebrar US1/US2.
 
@@ -222,38 +222,38 @@
 
 ### Testes
 
-- [ ] T087 [P] [US4] Teste unitário `TaskFilterTest` em `backend/src/test/java/unit/TaskFilterTest.java` (priority, due range, tag AND)
-- [ ] T088 [P] [US4] Teste de integração `SubtaskApiIntegrationTest` em `backend/src/test/java/integration/SubtaskApiIntegrationTest.java`
-- [ ] T089 [P] [US4] Teste de contrato `/tags`, `/tasks/{id}/tags`, `/subtasks` em `backend/src/test/java/contract/TagsSubtasksContractTest.java`
-- [ ] T090 [P] [US4] Teste unitário `TaskFilters.test.tsx` em `frontend/tests/unit/TaskFilters.test.tsx`
-- [ ] T091 [P] [US4] Teste unitário `SubtaskList.test.tsx` em `frontend/tests/unit/SubtaskList.test.tsx`
+- [X] T087 [P] [US4] Teste unitário `TaskFilterTest` em `backend/src/test/java/unit/TaskFilterTest.java` (priority, due range, tag AND)
+- [X] T088 [P] [US4] Teste de integração `SubtaskApiIntegrationTest` em `backend/src/test/java/integration/SubtaskApiIntegrationTest.java`
+- [X] T089 [P] [US4] Teste de contrato `/tags`, `/tasks/{id}/tags`, `/subtasks` em `backend/src/test/java/contract/TagsSubtasksContractTest.java`
+- [X] T090 [P] [US4] Teste unitário `TaskFilters.test.tsx` em `frontend/tests/unit/TaskFilters.test.tsx`
+- [X] T091 [P] [US4] Teste unitário `SubtaskList.test.tsx` em `frontend/tests/unit/SubtaskList.test.tsx`
 
 ### Backend
 
-- [ ] T092 [P] [US4] Implementar entidades `Tag`, `Subtask` de domínio em `backend/src/main/java/com/lifeos/domain/`
-- [ ] T093 [P] [US4] Implementar `TagEntity`, `SubtaskEntity`, `TaskTagEntity` JPA em `backend/src/main/java/com/lifeos/infrastructure/persistence/`
-- [ ] T094 [P] [US4] Definir portas `TagRepository`, `SubtaskRepository` em `backend/src/main/java/com/lifeos/application/ports/`
-- [ ] T095 [P] [US4] Implementar `CreateTagUseCase`, `ListTagsUseCase` em `backend/src/main/java/com/lifeos/application/usecases/`
-- [ ] T096 [P] [US4] Implementar `SetTaskTagsUseCase` em `backend/src/main/java/com/lifeos/application/usecases/SetTaskTagsUseCase.java`
-- [ ] T097 [P] [US4] Implementar `CreateSubtaskUseCase`, `ListSubtasksUseCase`, `UpdateSubtaskUseCase`, `DeleteSubtaskUseCase` em `backend/src/main/java/com/lifeos/application/usecases/`
-- [ ] T098 [US4] Estender `ListPendingTasksUseCase` com query params (`priority`, `due_before`, `due_after`, `tag_id`, `goal_id`, `cursor`, `limit`) em `backend/src/main/java/com/lifeos/application/usecases/ListPendingTasksUseCase.java`
-- [ ] T099 [US4] Implementar `TagController` em `backend/src/main/java/com/lifeos/infrastructure/web/TagController.java`
-- [ ] T100 [US4] Implementar `SubtaskController` em `backend/src/main/java/com/lifeos/infrastructure/web/SubtaskController.java`
-- [ ] T101 [US4] Adicionar PUT `/tasks/{id}/tags` e enriquecer `TaskResponse` com `tags` e `subtask_summary` em `backend/src/main/java/com/lifeos/infrastructure/web/TaskController.java`
+- [X] T092 [P] [US4] Implementar entidades `Tag`, `Subtask` de domínio em `backend/src/main/java/com/lifeos/domain/`
+- [X] T093 [P] [US4] Implementar `TagEntity`, `SubtaskEntity`, `TaskTagEntity` JPA em `backend/src/main/java/com/lifeos/infrastructure/persistence/`
+- [X] T094 [P] [US4] Definir portas `TagRepository`, `SubtaskRepository` em `backend/src/main/java/com/lifeos/application/ports/`
+- [X] T095 [P] [US4] Implementar `CreateTagUseCase`, `ListTagsUseCase` em `backend/src/main/java/com/lifeos/application/usecases/`
+- [X] T096 [P] [US4] Implementar `SetTaskTagsUseCase` em `backend/src/main/java/com/lifeos/application/usecases/SetTaskTagsUseCase.java`
+- [X] T097 [P] [US4] Implementar `CreateSubtaskUseCase`, `ListSubtasksUseCase`, `UpdateSubtaskUseCase`, `DeleteSubtaskUseCase` em `backend/src/main/java/com/lifeos/application/usecases/`
+- [X] T098 [US4] Estender `ListPendingTasksUseCase` com query params (`priority`, `due_before`, `due_after`, `tag_id`, `goal_id`, `cursor`, `limit`) em `backend/src/main/java/com/lifeos/application/usecases/ListPendingTasksUseCase.java`
+- [X] T099 [US4] Implementar `TagController` em `backend/src/main/java/com/lifeos/infrastructure/web/TagController.java`
+- [X] T100 [US4] Implementar `SubtaskController` em `backend/src/main/java/com/lifeos/infrastructure/web/SubtaskController.java`
+- [X] T101 [US4] Adicionar PUT `/tasks/{id}/tags` e enriquecer `TaskResponse` com `tags` e `subtask_summary` em `backend/src/main/java/com/lifeos/infrastructure/web/TaskController.java`
 
 ### Frontend
 
-- [ ] T102 [P] [US4] Definir tipos `Tag`, `Subtask` em `frontend/src/domain/types.ts`
-- [ ] T103 [P] [US4] Implementar API clients em `frontend/src/api/tags.ts` e `frontend/src/api/subtasks.ts`
-- [ ] T104 [P] [US4] Implementar hooks em `frontend/src/hooks/useTags.ts` e `frontend/src/hooks/useSubtasks.ts`
-- [ ] T105 [P] [US4] Criar componente `TaskFilters` em `frontend/src/components/TaskFilters.tsx` (prioridade, prazo, tags)
-- [ ] T106 [P] [US4] Criar componente `TagSelector` em `frontend/src/components/TagSelector.tsx`
-- [ ] T107 [P] [US4] Criar componente `SubtaskList` em `frontend/src/components/SubtaskList.tsx` (dentro de detalhe da tarefa)
-- [ ] T108 [US4] Integrar filtros e subtarefas em `frontend/src/pages/TasksPage.tsx` (estado vazio amigável quando filtro sem resultado)
+- [X] T102 [P] [US4] Definir tipos `Tag`, `Subtask` em `frontend/src/domain/types.ts`
+- [X] T103 [P] [US4] Implementar API clients em `frontend/src/api/tags.ts` e `frontend/src/api/subtasks.ts`
+- [X] T104 [P] [US4] Implementar hooks em `frontend/src/hooks/useTags.ts` e `frontend/src/hooks/useSubtasks.ts`
+- [X] T105 [P] [US4] Criar componente `TaskFilters` em `frontend/src/components/TaskFilters.tsx` (prioridade, prazo, tags)
+- [X] T106 [P] [US4] Criar componente `TagSelector` em `frontend/src/components/TagSelector.tsx`
+- [X] T107 [P] [US4] Criar componente `SubtaskList` em `frontend/src/components/SubtaskList.tsx` (dentro de detalhe da tarefa)
+- [X] T108 [US4] Integrar filtros e subtarefas em `frontend/src/pages/TasksPage.tsx` (estado vazio amigável quando filtro sem resultado)
 
 ### Integração
 
-- [ ] T109 [US4] Validar que subtarefas concluídas não aparecem em GET `/tasks` mas aparecem em GET `/tasks/{id}`
+- [X] T109 [US4] Validar que subtarefas concluídas não aparecem em GET `/tasks` mas aparecem em GET `/tasks/{id}`
 
 **Checkpoint**: Todas as 4 user stories completas e independentemente testáveis.
 
@@ -265,26 +265,26 @@
 
 ### Backend
 
-- [ ] T110 [P] Implementar paginação cursor-based em `backend/src/main/java/com/lifeos/application/usecases/ListPendingTasksUseCase.java`
-- [ ] T111 [P] Adicionar stubs no-op `PrioritySuggestionPort` e `GoalProgressSummaryPort` em `backend/src/main/java/com/lifeos/infrastructure/ai/`
-- [ ] T112 Teste de carga/performance 10k tarefas em `backend/src/test/java/integration/TaskPerformanceIntegrationTest.java` (SC-003)
+- [X] T110 [P] Implementar paginação cursor-based em `backend/src/main/java/com/lifeos/application/usecases/ListPendingTasksUseCase.java`
+- [X] T111 [P] Adicionar stubs no-op `PrioritySuggestionPort` e `GoalProgressSummaryPort` em `backend/src/main/java/com/lifeos/infrastructure/ai/`
+- [X] T112 Teste de carga/performance 10k tarefas em `backend/src/test/java/integration/TaskPerformanceIntegrationTest.java` (SC-003)
 
 ### Frontend
 
-- [ ] T113 [P] Ajustar layout responsivo (320px+) em `frontend/src/App.tsx` e componentes principais (SC-005)
-- [ ] T114 [P] Adicionar feedback de loading/erro consistente em `frontend/src/components/` (mensagens pt-BR)
+- [X] T113 [P] Ajustar layout responsivo (320px+) em `frontend/src/App.tsx` e componentes principais (SC-005)
+- [X] T114 [P] Adicionar feedback de loading/erro consistente em `frontend/src/components/` (mensagens pt-BR)
 
 ### Integração
 
-- [ ] T115 Completar `docker-compose.yml` com serviços `backend` e `frontend` além de `postgres`
-- [ ] T116 Validar fluxo completo descrito em `specs/001-lifeos-tasks-goals/quickstart.md` (docker compose up)
+- [X] T115 Completar `docker-compose.yml` com serviços `backend` e `frontend` além de `postgres`
+- [X] T116 Validar fluxo completo descrito em `specs/001-lifeos-tasks-goals/quickstart.md` (docker compose up)
 
 ### Testes
 
-- [ ] T117 [P] Configurar Playwright em `frontend/tests/e2e/playwright.config.ts`
-- [ ] T118 E2E fluxo MVP em `frontend/tests/e2e/tasks.spec.ts` (criar, listar, concluir — SC-004)
-- [ ] T119 [P] E2E metas e tags em `frontend/tests/e2e/goals-tags.spec.ts`
-- [ ] T120 Teste de paridade backend↔frontend ordenação em `backend/src/test/java/contract/TaskSortParityTest.java` (FR-003a, SC-006)
+- [X] T117 [P] Configurar Playwright em `frontend/tests/e2e/playwright.config.ts`
+- [X] T118 E2E fluxo MVP em `frontend/tests/e2e/tasks.spec.ts` (criar, listar, concluir — SC-004)
+- [X] T119 [P] E2E metas e tags em `frontend/tests/e2e/goals-tags.spec.ts`
+- [X] T120 Teste de paridade backend↔frontend ordenação em `backend/src/test/java/contract/TaskSortParityTest.java` (FR-003a, SC-006)
 
 **Checkpoint**: Critérios de sucesso SC-001 a SC-006 verificáveis.
 

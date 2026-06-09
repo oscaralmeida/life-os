@@ -8,13 +8,15 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: none
+      ddl-auto: validate
   flyway:
     enabled: true
     locations: classpath:db/migration
 
 server:
   port: 8080
+  servlet:
+    context-path: /api/v1
 
 management:
   endpoints:
@@ -24,6 +26,11 @@ management:
   endpoint:
     health:
       show-details: when_authorized
+
+lifeos:
+  cors:
+    allowed-origins:
+      - http://localhost:5173
 
 springdoc:
   api-docs:

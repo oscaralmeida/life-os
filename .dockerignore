@@ -5,7 +5,11 @@ backend/target/
 .git/
 .gitignore
 *.md
-specs/
+# Specs: incluir apenas o contrato OpenAPI necessário ao build do backend
+specs/**
+!specs/001-lifeos-tasks-goals/
+!specs/001-lifeos-tasks-goals/contracts/
+!specs/001-lifeos-tasks-goals/contracts/**
 .cursor/
 .specify/
 coverage/
