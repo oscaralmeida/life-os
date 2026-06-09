@@ -16,6 +16,7 @@ export interface TaskFormProps {
   onTagIdsChange?: (tagIds: string[]) => void;
   onCreateTag?: (name: string) => void;
   isCreatingTag?: boolean;
+  initialDueDate?: string | null;
   onSubmit: (data: {
     title: string;
     description: string;
@@ -34,6 +35,7 @@ export function TaskForm({
   onTagIdsChange,
   onCreateTag,
   isCreatingTag = false,
+  initialDueDate,
   onSubmit,
   isSubmitting = false,
   serverError,
@@ -41,7 +43,7 @@ export function TaskForm({
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<Priority>("medium");
-  const [dueDate, setDueDate] = useState("");
+  const [dueDate, setDueDate] = useState(initialDueDate ?? "");
   const [goalId, setGoalId] = useState("");
   const [titleError, setTitleError] = useState<string | null>(null);
 
@@ -63,7 +65,7 @@ export function TaskForm({
     setTitle("");
     setDescription("");
     setPriority("medium");
-    setDueDate("");
+    setDueDate(initialDueDate ?? "");
     setGoalId("");
     onTagIdsChange?.([]);
   }

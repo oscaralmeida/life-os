@@ -9,6 +9,7 @@ function buildQuery(filters?: TaskFilters): string {
   if (filters.due_after) params.set("due_after", filters.due_after);
   filters.tag_id?.forEach((id) => params.append("tag_id", id));
   if (filters.goal_id) params.set("goal_id", filters.goal_id);
+  if (filters.limit != null) params.set("limit", String(filters.limit));
   const qs = params.toString();
   return qs ? `?${qs}` : "";
 }
@@ -17,8 +18,8 @@ export async function listPendingTasks(filters?: TaskFilters): Promise<TaskListR
   return apiFetch<TaskListResponse>(`/tasks${buildQuery(filters)}`);
 }
 
-export async function listCompletedTasks(): Promise<TaskListResponse> {
-  return apiFetch<TaskListResponse>("/tasks/completed");
+export async function listCompletedTasks(filters?: TaskFilters): Promise<TaskListResponse> {
+  return apiFetch<TaskListResponse>(`/tasks/completed${buildQuery(filters)}`);
 }
 
 export async function getTask(taskId: string): Promise<Task> {

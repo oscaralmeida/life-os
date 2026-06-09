@@ -50,6 +50,7 @@ export interface TaskFilters {
   due_after?: string | null;
   tag_id?: string[];
   goal_id?: string | null;
+  limit?: number;
 }
 
 export interface Task {

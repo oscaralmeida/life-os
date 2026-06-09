@@ -7,6 +7,7 @@ import com.lifeos.application.dto.TaskDto.TaskCreateRequest;
 import com.lifeos.application.dto.TaskDto.TaskDetailResponse;
 import com.lifeos.application.dto.TaskDto.TaskListResponse;
 import com.lifeos.application.dto.TaskDto.TaskResponse;
+import com.lifeos.application.usecases.CompletedTaskQuery;
 import com.lifeos.application.usecases.PendingTaskQuery;
 import com.lifeos.application.usecases.SetTaskTagsUseCase;
 import com.lifeos.domain.Priority;
@@ -97,8 +98,16 @@ public class TaskController {
 
     @GetMapping("/completed")
     TaskListResponse listCompletedTasks(
-            @RequestParam(required = false) String cursor, @RequestParam(required = false) Integer limit) {
-        return listCompletedTasksUseCase.execute(cursor, limit);
+            @RequestParam(name = "due_before", required = false)
+                    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+                    LocalDate dueBefore,
+            @RequestParam(name = "due_after", required = false)
+                    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+                    LocalDate dueAfter,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(required = false) Integer limit) {
+        CompletedTaskQuery query = CompletedTaskQuery.of(dueBefore, dueAfter, cursor, limit);
+        return listCompletedTasksUseCase.execute(query);
     }
 
     @PostMapping

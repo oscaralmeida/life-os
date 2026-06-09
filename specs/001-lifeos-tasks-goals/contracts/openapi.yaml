@@ -76,6 +76,8 @@ paths:
       summary: Listar tarefas concluídas (histórico)
       operationId: listCompletedTasks
       parameters:
+        - $ref: '#/components/parameters/DueBefore'
+        - $ref: '#/components/parameters/DueAfter'
         - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/Limit'
       responses:
