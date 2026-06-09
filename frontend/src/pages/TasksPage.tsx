@@ -10,7 +10,7 @@ import { useGoals } from "../hooks/useGoals";
 import { useCreateSubtask, useDeleteSubtask, useSubtasks, useUpdateSubtask } from "../hooks/useSubtasks";
 import { useCreateTag, useSetTaskTags, useTags } from "../hooks/useTags";
 import { useCompleteTask, useCreateTask, usePendingTasks, useUpdateTask } from "../hooks/useTasks";
-import type { Subtask, TaskFilters as TaskFiltersType } from "../domain/types";
+import type { Priority, Subtask, TaskFilters as TaskFiltersType } from "../domain/types";
 import { useQueryClient } from "@tanstack/react-query";
 
 async function syncTaskGoal(
@@ -53,6 +53,8 @@ export function TasksPage() {
   const [editError, setEditError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [createTagIds, setCreateTagIds] = useState<string[]>([]);
   const [editTagIds, setEditTagIds] = useState<string[]>([]);
   const [togglingSubtaskId, setTogglingSubtaskId] = useState<string | null>(null);
 
@@ -81,36 +83,46 @@ export function TasksPage() {
     ? "Nenhuma tarefa corresponde aos filtros selecionados."
     : "Nenhuma tarefa pendente. Adicione uma acima.";
 
-  function handleCreate(input: {
+  async function handleCreate(input: {
     title: string;
     description: string;
-    priority: import("../domain/types").Priority;
+    priority: Priority;
     due_date?: string | null;
     goal_id?: string | null;
   }) {
     setFormError(null);
-    createMutation.mutate(
-      {
+    setIsCreating(true);
+
+    try {
+      const task = await createMutation.mutateAsync({
         title: input.title,
         description: input.description || null,
         priority: input.priority,
         due_date: input.due_date ?? null,
         goal_id: input.goal_id ?? null,
-      },
-      {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: ["goals"] });
-        },
-        onError: (err) => {
-          if (err instanceof ApiError && err.isValidationError()) {
-            const first = err.body.detail[0];
-            setFormError(first?.msg ?? "Erro de validação");
-          } else {
-            setFormError("Não foi possível criar a tarefa.");
-          }
-        },
-      },
-    );
+      });
+
+      if (input.goal_id) {
+        await linkTaskToGoal(task.id, input.goal_id);
+      }
+
+      if (createTagIds.length > 0) {
+        await setTagsMutation.mutateAsync({ taskId: task.id, tagIds: createTagIds });
+      }
+
+      setCreateTagIds([]);
+      queryClient.invalidateQueries({ queryKey: ["goals"] });
+      queryClient.invalidateQueries({ queryKey: ["tasks", "pending"] });
+    } catch (err) {
+      if (err instanceof ApiError && err.isValidationError()) {
+        const first = err.body.detail[0];
+        setFormError(first?.msg ?? "Erro de validação");
+      } else {
+        setFormError("Não foi possível criar a tarefa.");
+      }
+    } finally {
+      setIsCreating(false);
+    }
   }
 
   function handleEditStart(taskId: string) {
@@ -125,7 +137,7 @@ export function TasksPage() {
     input: {
       title: string;
       description: string;
-      priority: import("../domain/types").Priority;
+      priority: Priority;
       due_date: string | null;
       goal_id: string | null;
     },
@@ -161,12 +173,23 @@ export function TasksPage() {
     }
   }
 
-  function handleCreateTag(name: string) {
+  function handleCreateTagForEdit(name: string) {
     createTagMutation.mutate(
       { name },
       {
         onSuccess: (tag) => {
           setEditTagIds((prev) => [...prev, tag.id]);
+        },
+      },
+    );
+  }
+
+  function handleCreateTagForCreate(name: string) {
+    createTagMutation.mutate(
+      { name },
+      {
+        onSuccess: (tag) => {
+          setCreateTagIds((prev) => [...prev, tag.id]);
         },
       },
     );
@@ -180,6 +203,31 @@ export function TasksPage() {
         input: { status: subtask.status === "completed" ? "pending" : "completed" },
       },
       { onSettled: () => setTogglingSubtaskId(null) },
+    );
+  }
+
+  function renderEditExtras(taskId: string) {
+    if (editingId !== taskId) return null;
+
+    return (
+      <div className="task-edit-extras">
+        <TagSelector
+          tags={tags}
+          selectedIds={editTagIds}
+          onChange={setEditTagIds}
+          onCreateTag={handleCreateTagForEdit}
+          isCreating={createTagMutation.isPending}
+        />
+        <SubtaskList
+          subtasks={subtasksData?.items ?? []}
+          onAdd={(title) => createSubtaskMutation.mutate({ title })}
+          onToggleComplete={handleToggleSubtask}
+          onDelete={(id) => deleteSubtaskMutation.mutate(id)}
+          isAdding={createSubtaskMutation.isPending}
+          togglingId={togglingSubtaskId}
+          deletingId={deleteSubtaskMutation.isPending ? deleteSubtaskMutation.variables : null}
+        />
+      </div>
     );
   }
 
@@ -197,31 +245,15 @@ export function TasksPage() {
 
       <TaskForm
         goals={goals}
+        tags={tags}
+        selectedTagIds={createTagIds}
+        onTagIdsChange={setCreateTagIds}
+        onCreateTag={handleCreateTagForCreate}
+        isCreatingTag={createTagMutation.isPending}
         onSubmit={handleCreate}
-        isSubmitting={createMutation.isPending}
+        isSubmitting={isCreating || createMutation.isPending}
         serverError={formError}
       />
-
-      {editingId && (
-        <div className="task-edit-panel">
-          <TagSelector
-            tags={tags}
-            selectedIds={editTagIds}
-            onChange={setEditTagIds}
-            onCreateTag={handleCreateTag}
-            isCreating={createTagMutation.isPending}
-          />
-          <SubtaskList
-            subtasks={subtasksData?.items ?? []}
-            onAdd={(title) => createSubtaskMutation.mutate({ title })}
-            onToggleComplete={handleToggleSubtask}
-            onDelete={(id) => deleteSubtaskMutation.mutate(id)}
-            isAdding={createSubtaskMutation.isPending}
-            togglingId={togglingSubtaskId}
-            deletingId={deleteSubtaskMutation.isPending ? deleteSubtaskMutation.variables : null}
-          />
-        </div>
-      )}
 
       <TaskList
         tasks={data?.items ?? []}
@@ -240,6 +272,7 @@ export function TasksPage() {
         isLoading={isLoading}
         error={listError}
         emptyMessage={emptyMessage}
+        renderEditExtras={renderEditExtras}
       />
     </section>
   );

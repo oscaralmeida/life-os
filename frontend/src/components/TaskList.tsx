@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { sortTasks } from "../domain/taskSort";
 import type { Goal, Task } from "../domain/types";
 import { ErrorMessage } from "./ErrorMessage";
@@ -31,6 +32,7 @@ export interface TaskListProps {
   error?: string | null;
   emptyMessage?: string;
   showCompleted?: boolean;
+  renderEditExtras?: (taskId: string) => ReactNode;
 }
 
 export function TaskList({
@@ -50,6 +52,7 @@ export function TaskList({
   error = null,
   emptyMessage = "Nenhuma tarefa pendente. Adicione uma acima.",
   showCompleted = false,
+  renderEditExtras,
 }: TaskListProps) {
   if (isLoading) {
     return <LoadingState message="Carregando tarefas…" />;
@@ -78,6 +81,7 @@ export function TaskList({
               isSubmitting={savingId === task.id}
               serverError={editError}
             />
+            {renderEditExtras?.(task.id)}
           </li>
         ) : (
           <TaskItem

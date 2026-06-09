@@ -48,6 +48,24 @@ describe("TaskEditForm", () => {
     });
   });
 
+  it("envia due_date null ao limpar vencimento", () => {
+    const onSubmit = vi.fn();
+    const onCancel = vi.fn();
+
+    render(<TaskEditForm task={sampleTask} onSubmit={onSubmit} onCancel={onCancel} />);
+
+    fireEvent.change(screen.getByLabelText(/vencimento/i), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: /salvar alterações/i }));
+
+    expect(onSubmit).toHaveBeenCalledWith({
+      title: "Tarefa existente",
+      description: "Detalhes",
+      priority: "medium",
+      due_date: null,
+      goal_id: null,
+    });
+  });
+
   it("chama onCancel ao clicar em cancelar", () => {
     const onSubmit = vi.fn();
     const onCancel = vi.fn();

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
-import type { Goal, Priority } from "../domain/types";
+import type { Goal, Priority, Tag } from "../domain/types";
 import { GoalSelector } from "./GoalSelector";
+import { TagSelector } from "./TagSelector";
 
 const PRIORITY_OPTIONS: { value: Priority; label: string }[] = [
   { value: "high", label: "Alta" },
@@ -10,6 +11,11 @@ const PRIORITY_OPTIONS: { value: Priority; label: string }[] = [
 
 export interface TaskFormProps {
   goals?: Goal[];
+  tags?: Tag[];
+  selectedTagIds?: string[];
+  onTagIdsChange?: (tagIds: string[]) => void;
+  onCreateTag?: (name: string) => void;
+  isCreatingTag?: boolean;
   onSubmit: (data: {
     title: string;
     description: string;
@@ -21,7 +27,17 @@ export interface TaskFormProps {
   serverError?: string | null;
 }
 
-export function TaskForm({ goals = [], onSubmit, isSubmitting = false, serverError }: TaskFormProps) {
+export function TaskForm({
+  goals = [],
+  tags = [],
+  selectedTagIds = [],
+  onTagIdsChange,
+  onCreateTag,
+  isCreatingTag = false,
+  onSubmit,
+  isSubmitting = false,
+  serverError,
+}: TaskFormProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<Priority>("medium");
@@ -49,6 +65,7 @@ export function TaskForm({ goals = [], onSubmit, isSubmitting = false, serverErr
     setPriority("medium");
     setDueDate("");
     setGoalId("");
+    onTagIdsChange?.([]);
   }
 
   return (
@@ -113,6 +130,16 @@ export function TaskForm({ goals = [], onSubmit, isSubmitting = false, serverErr
           onChange={(e) => setDueDate(e.target.value)}
         />
       </label>
+
+      {onTagIdsChange && (
+        <TagSelector
+          tags={tags}
+          selectedIds={selectedTagIds}
+          onChange={onTagIdsChange}
+          onCreateTag={onCreateTag}
+          isCreating={isCreatingTag}
+        />
+      )}
 
       {goals.length > 0 && (
         <GoalSelector goals={goals} value={goalId} onChange={setGoalId} id="create-goal-label" />
